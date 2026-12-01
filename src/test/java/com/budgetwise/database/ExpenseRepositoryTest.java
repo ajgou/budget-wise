@@ -37,4 +37,23 @@ class ExpenseRepositoryTest {
         assertEquals(date, saved.getDate());
         assertEquals("Lunch near campus", saved.getDescription());
     }
+
+    @Test
+    void deleteExpenseRemovesStoredRecord() {
+        Path testDb = tempDir.resolve("delete-test-budgetwise.db");
+        System.setProperty("budgetwise.db.path", testDb.toString());
+        DatabaseManager.initializeDatabase();
+
+        Expense expense = new Expense(0, new BigDecimal("12.00"), "Transport", LocalDate.of(2026, 12, 1), "Tram ticket");
+        ExpenseRepository.insertExpense(expense);
+
+        List<Expense> inserted = ExpenseRepository.getAllExpenses();
+        assertFalse(inserted.isEmpty());
+        long targetId = inserted.get(inserted.size() - 1).getId();
+
+        assertTrue(ExpenseRepository.deleteExpense(targetId));
+
+        List<Expense> remaining = ExpenseRepository.getAllExpenses();
+        assertTrue(remaining.stream().noneMatch(e -> e.getId() == targetId));
+    }
 }
