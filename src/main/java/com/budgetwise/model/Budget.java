@@ -1,3 +1,4 @@
+
 package com.budgetwise.model;
 
 import java.math.BigDecimal;
@@ -13,8 +14,10 @@ public class Budget {
     }
 
     public YearMonth getMonth() { return month; }
-    public void setMonth(YearMonth month) { this.month = month; }
-
     public BigDecimal getMonthlyLimit() { return monthlyLimit; }
-    public void setMonthlyLimit(BigDecimal monthlyLimit) { this.monthlyLimit = monthlyLimit; }
+
+    public void setMonth(YearMonth month) { this.month = month; }
+    public void setMonthlyLimit(BigDecimal monthlyLimit) {
+        this.monthlyLimit = monthlyLimit;
+    }
 }
