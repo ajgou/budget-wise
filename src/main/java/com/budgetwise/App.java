@@ -13,7 +13,6 @@ import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -407,61 +406,61 @@ public class App extends Application {
 
     // ---------------- EXPENSE TABLE ----------------
 
-private TableView<ExpenseRow> createExpenseTable() {
+    private TableView<ExpenseRow> createExpenseTable() {
 
-    TableView<ExpenseRow> table = new TableView<>();
-    table.setItems(expenses);
+        TableView<ExpenseRow> table = new TableView<>();
+        table.setItems(expenses);
 
-    TableColumn<ExpenseRow, String> descriptionColumn =
-            new TableColumn<>("Description");
-    descriptionColumn.setCellValueFactory(
-            data -> data.getValue().descriptionProperty()
-    );
+        TableColumn<ExpenseRow, String> descriptionColumn =
+                new TableColumn<>("Description");
+        descriptionColumn.setCellValueFactory(
+                data -> data.getValue().descriptionProperty()
+        );
 
-    TableColumn<ExpenseRow, String> categoryColumn =
-            new TableColumn<>("Category");
-    categoryColumn.setCellValueFactory(
-            data -> data.getValue().categoryProperty()
-    );
+        TableColumn<ExpenseRow, String> categoryColumn =
+                new TableColumn<>("Category");
+        categoryColumn.setCellValueFactory(
+                data -> data.getValue().categoryProperty()
+        );
 
-    TableColumn<ExpenseRow, String> dateColumn =
-            new TableColumn<>("Date");
-    dateColumn.setCellValueFactory(
-            data -> data.getValue().dateProperty()
-    );
+        TableColumn<ExpenseRow, String> dateColumn =
+                new TableColumn<>("Date");
+        dateColumn.setCellValueFactory(
+                data -> data.getValue().dateProperty()
+        );
 
-    // Sort dates chronologically rather than alphabetically.
-    dateColumn.setComparator(
-            (date1, date2) ->
-                    LocalDate.parse(date1).compareTo(LocalDate.parse(date2))
-    );
+        // Sort dates chronologically rather than alphabetically.
+        dateColumn.setComparator(
+                (date1, date2) ->
+                        LocalDate.parse(date1).compareTo(LocalDate.parse(date2))
+        );
 
-    TableColumn<ExpenseRow, String> amountColumn =
-            new TableColumn<>("Amount");
-    amountColumn.setCellValueFactory(
-            data -> data.getValue().amountTextProperty()
-    );
+        TableColumn<ExpenseRow, String> amountColumn =
+                new TableColumn<>("Amount");
+        amountColumn.setCellValueFactory(
+                data -> data.getValue().amountTextProperty()
+        );
 
-    table.getColumns().addAll(
-            descriptionColumn,
-            categoryColumn,
-            dateColumn,
-            amountColumn
-    );
+        table.getColumns().addAll(
+                descriptionColumn,
+                categoryColumn,
+                dateColumn,
+                amountColumn
+        );
 
-    // Display newest expenses first by default.
-    dateColumn.setSortType(TableColumn.SortType.DESCENDING);
-    table.getSortOrder().add(dateColumn);
-    table.sort();
+        // Display newest expenses first by default.
+        dateColumn.setSortType(TableColumn.SortType.DESCENDING);
+        table.getSortOrder().add(dateColumn);
+        table.sort();
 
-    table.setColumnResizePolicy(
-            TableView.CONSTRAINED_RESIZE_POLICY
-    );
+        table.setColumnResizePolicy(
+                TableView.CONSTRAINED_RESIZE_POLICY
+        );
 
-    table.setPlaceholder(new Label("No expenses recorded yet."));
+        table.setPlaceholder(new Label("No expenses recorded yet."));
 
-    return table;
-}
+        return table;
+    }
 
     // ---------------- EXPENSES SCREEN ----------------
 
@@ -611,10 +610,6 @@ private TableView<ExpenseRow> createExpenseTable() {
                 "Budgets",
                 "Monitor your spending against your monthly budget."
         );
-
-        double spent = getMonthlyTotal();
-        double remaining = monthlyBudget - spent;
-        double ratio = spent / monthlyBudget;
 
         VBox budgetCard = new VBox(18);
         budgetCard.setPadding(new Insets(25));
