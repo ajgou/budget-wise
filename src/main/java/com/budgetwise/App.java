@@ -33,7 +33,7 @@ public class App extends Application {
     private Label monthlyExpensesValue;
     private Label remainingBudgetValue;
 
-    private final double monthlyBudget = 1000.00;
+    private double monthlyBudget = 1000.00;
 
     @Override
     public void start(Stage stage) {
@@ -629,28 +629,73 @@ private TableView<ExpenseRow> createExpenseTable() {
         Label title = new Label("Monthly Spending Budget");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
-        Label budgetLabel = new Label(
-                "Budget: " + formatMoney(monthlyBudget)
+        Label budgetLabel = new Label();
+        TextField budgetInput = new TextField(
+                String.format(java.util.Locale.US, "%.2f", monthlyBudget)
         );
+        budgetInput.setPromptText("Enter budget amount");
+        budgetInput.setMaxWidth(220);
 
-        Label spentLabel = new Label("Spent: " + formatMoney(spent));
-
-        Label remainingLabel = new Label(
-                "Remaining: " + formatMoney(remaining)
-        );
-
-        ProgressBar progress = new ProgressBar(
-                Math.min(1.0, Math.max(0.0, ratio))
-        );
+        Button saveButton = new Button("Save Budget");
+        Label statusLabel = new Label();
+        Label spentLabel = new Label();
+        Label remainingLabel = new Label();
+        ProgressBar progress = new ProgressBar();
         progress.setMaxWidth(Double.MAX_VALUE);
+        Label percentageLabel = new Label();
 
-        Label percentageLabel = new Label(
-                String.format("%.1f%% used", ratio * 100)
-        );
+        // Refresh all budget figures using the current budget and spending.
+        Runnable refreshBudgetDisplay = () -> {
+            double currentSpent = getMonthlyTotal();
+            double ratio = currentSpent / monthlyBudget;
+            double remaining = monthlyBudget - currentSpent;
+
+            budgetLabel.setText("Budget: " + formatMoney(monthlyBudget));
+            spentLabel.setText("Spent: " + formatMoney(currentSpent));
+            remainingLabel.setText("Remaining: " + formatMoney(remaining));
+            progress.setProgress(Math.min(1.0, Math.max(0.0, ratio)));
+            percentageLabel.setText(
+                    String.format("%.1f%% used", ratio * 100)
+            );
+        };
+
+        saveButton.setOnAction(event -> {
+            try {
+                double newBudget = Double.parseDouble(
+                        budgetInput.getText().trim().replace(',', '.')
+                );
+
+                if (!Double.isFinite(newBudget) || newBudget <= 0) {
+                    statusLabel.setStyle("-fx-text-fill: #D32F2F;");
+                    statusLabel.setText("Enter an amount greater than zero.");
+                    return;
+                }
+
+                monthlyBudget = newBudget;
+                refreshBudgetDisplay.run();
+                updateSummaryCards();
+                statusLabel.setStyle("-fx-text-fill: #16834A;");
+                statusLabel.setText("Budget updated successfully!");
+
+            } catch (NumberFormatException ex) {
+                statusLabel.setStyle("-fx-text-fill: #D32F2F;");
+                statusLabel.setText("Enter a valid amount, e.g. 1200.00.");
+            }
+        });
+
+        refreshBudgetDisplay.run();
 
         budgetCard.getChildren().addAll(
-                title, budgetLabel, spentLabel,
-                remainingLabel, progress, percentageLabel
+                title,
+                budgetLabel,
+                new Label("Change monthly budget (€):"),
+                budgetInput,
+                saveButton,
+                statusLabel,
+                spentLabel,
+                remainingLabel,
+                progress,
+                percentageLabel
         );
 
         page.getChildren().add(budgetCard);
